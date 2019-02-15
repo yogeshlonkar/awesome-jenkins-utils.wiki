@@ -153,7 +153,7 @@ Terraform v0.11.9
 Terraform v0.11.11
 ```
 
-## GenericUtilities
+## Generic Utilities
 Below are general purpose utilities for Jenkins pipeline
 ### Pipeline Utility
 [`PipelineUtils.groovy`](https://github.com/yogeshlonkar/awesome-jenkins-utils/blob/master/src/org/lonkar/jenkinsutils/PipelineUtils.groovy) helps avoid duplication, ease of pipeline stage manipulation and common steps. It can be used in Jenkinsfile as `def utils = new PipelineUtils(this)`, This utility usages ANSI colour codes while logging stage execution which can be disabled by passing second boolean argument `def utils = new PipelineUtils(this, true)`
@@ -162,7 +162,6 @@ Below are general purpose utilities for Jenkins pipeline
 Jenkins Scripted pipelines don't have clean syntax for stage skipping. Using `PipelineUtils.stage(name, [boolean])` stages can be skipped based on runtime variables. If the second argument is not given step always executes.
 
 ```groovy
-groovy
 // IMPORTANT below 4 lines needs to be in Jenkinsfile that is loaded
 @Library('awesome-jenkins-utils')
 import org.lonkar.jenkinsutils.*
@@ -201,6 +200,47 @@ Stage Third completed
 ```
 
 #### Slack It
+Requires [`jenkins-slack-plugin`](https://github.com/jenkinsci/slack-plugin) `PipelineUtils.slackIt(execute, config = [:])` and `PipelineUtils.slackIt(config = [:])` methods helps sending predefined format of message to slack. It supported `STARTED`, `SUCCESS`, `UNSTABLE`, `ABORTED`, `FAILED` Jenkins build statuses. First argument is boolean flag if true slack message is send. Second argument is optional config object which has following properties
+
+**On Start and Success build status below message is shown in slack**
+![Slack build success message](/yogeshlonkar/awesome-jenkins-utils/wiki/jenkins_slack_success.png)
+**On Failed build below message is shown in slack**
+![Slack build failed message](/yogeshlonkar/awesome-jenkins-utils/wiki/jenkins_slack_failed.png)
+##### Usage
+Config object
+```groovy
+def config = [
+         buildStatus: ,// Optional String - expected values STARTED | SUCCESS | UNSTABLE | ABORTED | FAILURE | PROGRESS
+         buildMessage: ,// Optional String to append header on slack message
+         changeLogMessage: ,//Optional String for custom change log message to attach
+         channel: //Optional String for @individual or #group, defaults to Jenkins global settings
+];
+```
+Example code
+```groovy
+// IMPORTANT below 4 lines needs to be in Jenkinsfile that is loaded
+@Library('ch-jenkins-library')
+import io.cloudhedge.jenkinsutils.*
+def utils = new PipelineUtils(this)
+
+node {
+    try {
+        utils.slackIt(true, [ buildStatus: 'STARTED' ])
+        utils.stage('Some stage') {
+           // some code which changes the flag
+           utils.slackIt(flag1, [ buildStatus: 'PROGRESS', buildMessage: 'Some stage completed' ])
+        }
+        utils.stage('Failing stage') {
+           // this stage will fail
+        }
+    } catch(error) {
+        utils.markExceptionInBuild(); // IMPORTANT this will allow utility to detect error in pipeline
+        throw e
+    } finally {
+        utils.slackIt()
+    }
+}
+```
 #### Workspace Paths
 #### Build Parameter Separators
 #### JSON Pretty String

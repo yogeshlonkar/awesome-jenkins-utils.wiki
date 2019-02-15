@@ -9,7 +9,7 @@ Awesome Utilities for [Jenkins Scripted pipeline](https://jenkins.io/doc/book/pi
    1. <a href="#kubectl">kubectl</a>
    1. <a href="#terraform">Terraform</a>
 1. <a href="#generic-utilities">Generic Utilities</a>
-   1. <a href="#generic-pipeline-utility">Pipeline Utility</a>
+   1. <a href="#pipeline-utility">Pipeline Utility</a>
       1. <a href="#skippable-stage">Skip able stage</a>
       1. <a href="#slack-it">Slack It</a>
       1. <a href="#workspace-paths">Workspace Paths</a>
@@ -204,6 +204,7 @@ Requires [`jenkins-slack-plugin`](https://github.com/jenkinsci/slack-plugin) `Pi
 
 **On Start and Success build status below message is shown in slack**
 ![Slack build success message](/yogeshlonkar/awesome-jenkins-utils/wiki/jenkins_slack_success.png)
+
 **On Failed build below message is shown in slack**
 ![Slack build failed message](/yogeshlonkar/awesome-jenkins-utils/wiki/jenkins_slack_failed.png)
 ##### Usage

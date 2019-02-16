@@ -1,5 +1,5 @@
 # awesome-jenkins-utils
-Awesome Utilities for [Jenkins Scripted pipeline](https://jenkins.io/doc/book/pipeline/syntax/#scripted-pipeline) using [`Global Shared Libraries`](https://jenkins.io/doc/book/pipeline/shared-libraries/#global-shared-libraries)
+Awesome Utilities for [Jenkins Scripted pipeline](https://jenkins.io/doc/book/pipeline/syntax/#scripted-pipeline) using [`Global Shared Libraries`](https://jenkins.io/doc/book/pipeline/shared-libraries/#global-shared-libraries). Please note Scripted pipelines [are different](https://stackoverflow.com/questions/43484979/jenkins-scripted-pipeline-or-declarative-pipeline) from [Declarative Pipelines](https://jenkins.io/doc/book/pipeline/syntax/#declarative-pipeline)
 
 ## Table of Contents
 1. <a href="#how-to-use">How to use</a>
@@ -8,30 +8,29 @@ Awesome Utilities for [Jenkins Scripted pipeline](https://jenkins.io/doc/book/pi
    1. <a href="#helm">helm</a>
    1. <a href="#kubectl">kubectl</a>
    1. <a href="#terraform">Terraform</a>
+      1. <a href="#basic-usage">Basic Usage</a>
+      1. <a href="#advance-usage">Advance Usage</a>
 1. <a href="#generic-utilities">Generic Utilities</a>
    1. <a href="#pipeline-utility">Pipeline Utility</a>
-      1. <a href="#skippable-stage">Skip able stage</a>
+      1. <a href="#skippable-stage">Skippable stage</a>
       1. <a href="#slack-it">Slack It</a>
       1. <a href="#workspace-paths">Workspace Paths</a>
       1. <a href="#build-parameter-separators">Build Parameter Separators</a>
       1. <a href="#json-pretty-string">JSON Pretty String</a>
       1. <a href="#current-nodeagent-operating-system--architecture">Current Node/Agent Operating System & Architecture</a>
       1. <a href="#silent-bash">Silent Bash</a>
-   1. <a href="#subnet">Subnet</a>
+   1. <a href="#subnet-utility">Subnet Utility</a>
    1. <a href="#ansi-text">ANSI Text</a>
 1. <a href="#constants">Constants</a>
    1. <a href="#google-cloud-platform">Google cloud platform</a>
 
 
-
 ## How to use
-Jenkins allows to sharing groovy code between pipelines using [Global Pipeline Libraries](https://jenkins.io/doc/book/pipeline/shared-libraries/#global-shared-libraries). Shared libraries can be configured in Jenkins under _Manage Jenkins_ > **Global Pipeline Libraries**. Refer screenshot below
-
-![Global Pipeline Libraries config](/yogeshlonkar/awesome-jenkins-utils/wiki/awesome-jenkins-utils.png)
+Jenkins allows to sharing groovy code between pipelines using [Global Pipeline Libraries](https://jenkins.io/doc/book/pipeline/shared-libraries/#global-shared-libraries). Shared libraries can be configured in Jenkins under _Manage Jenkins_ > **Global Pipeline Libraries**. Refer [this screenshot](/yogeshlonkar/awesome-jenkins-utils/wiki/awesome-jenkins-utils.png)
 
 
 ## Helpers and tools
-Helper for installing and configuring multiple version os same tool in same pipeline.
+Helper for installing and configuring multiple version of same tool in same pipeline.
 
 ### `gcloud`
 The gcloud command-line interface is a tool that provides the primary CLI to Google Cloud Platform. You can use this tool to perform many common platform tasks either from the command-line or in scripts and other automations.
@@ -40,7 +39,7 @@ The gcloud command-line interface is a tool that provides the primary CLI to Goo
 
 _Example_
 ```groovy
-// IMPORTANT below 3 lines needs to be in Jenkinsfile that is loaded
+// IMPORTANT below 3 lines needs to be in Jenkinsfile
 @Library('awesome-jenkins-utils')
 import org.lonkar.jenkinsutils.*
 def gcloudHelper = new GcloudHelper(this)
@@ -49,26 +48,27 @@ node {
   stage('first') {
     gcloudHelper.use('228.0.0')
     sh 'gcloud version'
+    /** above step will produce below text in log
+     + gcloud version
+     Google Cloud SDK 228.0.0
+     bq 2.0.39
+     core 2018.12.07
+     gsutil 4.34
+    */
+
     gcloudHelper.use()
     sh 'gcloud version'
+    /** above step will produce below text in log
+     + gcloud version
+     Google Cloud SDK 233.0.0
+     bq 2.0.40
+     core 2019.02.04
+     gsutil 4.36
+    */
   }
 }
-```
-Above pipeline will contain below text in log
-```
-+ gcloud version
-Google Cloud SDK 228.0.0
-bq 2.0.39
-core 2018.12.07
-gsutil 4.34
 
-+ gcloud version
-Google Cloud SDK 233.0.0
-bq 2.0.40
-core 2019.02.04
-gsutil 4.36
 ```
-
 
 ### `helm`
 Helm helps you manage Kubernetes applications — Helm Charts helps you define, install, and upgrade even the most complex Kubernetes application.
@@ -77,7 +77,7 @@ Helm helps you manage Kubernetes applications — Helm Charts helps you define, 
 
 _Example_
 ```groovy
-// IMPORTANT below 4 lines needs to be in Jenkinsfile that is loaded
+// IMPORTANT below 4 lines needs to be in Jenkinsfile
 @Library('awesome-jenkins-utils')
 import org.lonkar.jenkinsutils.*
 def helmHelper = new HelmHelper(this)
@@ -87,18 +87,19 @@ node {
   utils.stage('first', true) {
     helmHelper.use('2.12.2')
     sh "helm version --client --short"
+    /** above step will produce below text in log
+     + helm version --client --short
+     Client: v2.12.2+g7d2b0c7
+    */
+
     helmHelper.use()
     sh "helm version --client --short"
+    /** above step will produce below text in log
+     + helm version --client --short
+     Client: v2.12.3+geecf22f
+    */
   }
 }
-```
-Above pipeline will contain below text in log
-```
-+ helm version --client --short
-Client: v2.12.2+g7d2b0c7
-
-+ helm version --client --short
-Client: v2.12.3+geecf22f
 ```
 
 ### `kubectl`
@@ -108,7 +109,7 @@ Kubectl is a command line interface for running commands against Kubernetes clus
 
 _Example_
 ```groovy
-// IMPORTANT below 4 lines needs to be in Jenkinsfile that is loaded
+// IMPORTANT below 4 lines needs to be in Jenkinsfile
 @Library('awesome-jenkins-utils')
 import org.lonkar.jenkinsutils.*
 def kubectlHelper = new KubectlHelper(this)
@@ -118,28 +119,28 @@ node {
   utils.stage('first', true) {
     kubectlHelper.use('2.12.2')
     sh "kubectl version --client --short"
+    /** above step will produce below text in log
+     + kubectl version --client --short
+     Client Version: v1.13.1
+    */
+
     kubectlHelper.use()
     sh "kubectl version --client --short"
+    /** above step will produce below text in log
+     + kubectl version --client --short
+     Client Version: v1.13.2
+    */
   }
 }
-```
-Above pipeline will contain below text in log
-```
-+ kubectl version --client --short
-Client Version: v1.13.1
-
-+ kubectl version --client --short
-Client Version: v1.13.2
 ```
 
 ### `terraform`
 Terraform is a tool for building, changing, and versioning infrastructure safely and efficiently. Terraform can manage existing and popular service providers as well as custom in-house solutions.
 
 [`TerraformHelper.groovy`](https://github.com/yogeshlonkar/awesome-jenkins-utils/blob/master/src/org/lonkar/jenkinsutils/TerraformHelper.groovy) can help in easy use of single or multiple version of terraform in same Scripted Pipeline.
-
 #### Basic Usage
 ```groovy
-// IMPORTANT below 4 lines needs to be in Jenkinsfile that is loaded
+// IMPORTANT below 4 lines needs to be in Jenkinsfile
 @Library('awesome-jenkins-utils')
 import org.lonkar.jenkinsutils.*
 def terraformHelper = new TerraformHelper(this)
@@ -149,32 +150,30 @@ node {
   utils.stage('first', true) {
       tfHelper.use('0.11.9')
       sh "terraform version"
+      /** above step will produce below text in log
+       + terraform version
+       Terraform v0.11.9
+      */
+
       tfHelper.use()
       sh "terraform version"
+      /** above step will produce below text in log
+       + terraform version
+       Terraform v0.11.11
+      */
   }
 }
 ```
-Above pipeline will contain below text in log
-```
-+ terraform version
-Terraform v0.11.9
-
-+ terraform version
-Terraform v0.11.11
-```
-
 #### Advance usage
+`tfHelper.map(buildParamName, tfVar, jsonType)`, `tfHelper.buildParamsToTFVars(tfvars)` and `tfHelper.overrideTFJsonString(terraformInput)` provides easy way to map terraform variables with build parameters and use them in terraform execution.
 
+The `buildParamsToTFVars` method takes optional `String` array using which it can return terraform input object containing only those terraform input variables.
 
-`TerraformHelper.map(buildParamName, tfVar, jsonType = false)`, `TerraformHelper.buildParamsToTFVars(tfvars = [])` and `TerraformHelper.overrideTFJsonString(terraformInput)` provides easy way to map terraform variables with build parameters and use them in terraform execution.
-
-The `buildParamsToTFVars` method takes optional `String` array using which it can return terraformInput object containing only those terraform input variables.
-
-Currently `String` and `Boolean` type of variables are supported due to terraform limitations with RPC, With new <a href="https://www.terraform.io/upgrade-guides/0-12.html#upgrading-terraform-providers">Terraform v0.12</a> this limitation also will be overcome
+Currently `String` and `Boolean` type of variables are supported due to terraform limitations with RPC, With new <a href="https://www.terraform.io/upgrade-guides/0-12.html#upgrading-terraform-providers">Terraform v0.12</a> this limitation also will be gone
 
 _Example_
 ```groovy
-// IMPORTANT below 4 lines needs to be in Jenkinsfile that is loaded
+// IMPORTANT below 4 lines needs to be in Jenkinsfile
 @Library('awesome-jenkins-utils')
 import org.lonkar.jenkinsutils.*
 def terraformHelper = new TerraformHelper(this)
@@ -231,24 +230,21 @@ node {
     } catch (e) {
       throw e
     }
-  }
 }
 ```
 
 ## Generic Utilities
 Below are general purpose utilities for Jenkins pipeline
 
-
 ### Pipeline Utility
 [`PipelineUtils.groovy`](https://github.com/yogeshlonkar/awesome-jenkins-utils/blob/master/src/org/lonkar/jenkinsutils/PipelineUtils.groovy) helps avoid duplication, ease of pipeline stage manipulation and common steps. It can be used in Jenkinsfile as `def utils = new PipelineUtils(this)`, This utility uses ANSI colour codes while logging stage execution which can be disabled by passing second boolean argument `def utils = new PipelineUtils(this, true)`
-
 
 #### Skippable Stage
 Jenkins Scripted pipelines don't have clean syntax for stage skipping. Using `PipelineUtils.stage(name, [boolean])` stages can be skipped based on runtime variables. If the second argument is not given step always executes.
 
 _Example_
 ```groovy
-// IMPORTANT below 4 lines needs to be in Jenkinsfile that is loaded
+// IMPORTANT below 4 lines needs to be in Jenkinsfile
 @Library('awesome-jenkins-utils')
 import org.lonkar.jenkinsutils.*
 def utils = new PipelineUtils(this)
@@ -267,7 +263,6 @@ node {
     }
 }
 ```
-
 Above pipeline will contain below text in log
 ```
 Executing stage First
@@ -285,9 +280,8 @@ Previous step was skipped
 Stage Third completed
 ```
 
-
 #### Slack It
-Requires [`jenkins-slack-plugin`](https://github.com/jenkinsci/slack-plugin) `PipelineUtils.slackIt(execute, config = [:])` and `PipelineUtils.slackIt(config = [:])` methods helps sending predefined format of message to slack. It supported `STARTED`, `SUCCESS`, `UNSTABLE`, `ABORTED`, `FAILED` Jenkins build statuses. First argument is boolean flag if true slack message is send. Second argument is optional config object which has following properties
+Requires [`jenkins-slack-plugin`](https://github.com/jenkinsci/slack-plugin) `PipelineUtils.slackIt(execute, config)` and `PipelineUtils.slackIt(config)` methods helps sending predefined format of message to slack. It supported `STARTED`, `SUCCESS`, `UNSTABLE`, `ABORTED`, `FAILED` and 'PROGRESS' Jenkins build statuses. First argument is boolean flag if true slack message is send. Second argument is optional config object which has following properties
 
 **On Start and Success build status below message is shown in slack**
 ![Slack build success message](/yogeshlonkar/awesome-jenkins-utils/wiki/jenkins_slack_success.png)
@@ -306,7 +300,7 @@ def config = [
 
 _Example_
 ```groovy
-// IMPORTANT below 4 lines needs to be in Jenkinsfile that is loaded
+// IMPORTANT below 4 lines needs to be in Jenkinsfile
 @Library('ch-jenkins-library')
 import org.lonkar.jenkinsutils.*
 def utils = new PipelineUtils(this)
@@ -330,17 +324,15 @@ node {
 }
 ```
 
-
 #### Workspace Paths
 `PipelineUtils.workspaceRootPath()` and `PipelineUtils.workspaceScriptPath()` methods returns Workspaces of build usually `/var/lib/jenkins/jobs/JOB_NAME/workspace` and `/var/lib/jenkins/jobs/JOB_NAME/workspace@script`
-
 
 #### Build Parameter Separators
 Requires <a href="https://plugins.jenkins.io/parameter-separator">Parameter Separator</a> plugin which helps segregate build parameters on UI.
 
 _Example_
 ```groovy
-// IMPORTANT below 3 lines needs to be in Jenkinsfile that is loaded
+// IMPORTANT below 3 lines needs to be in Jenkinsfile
 @Library('ch-jenkins-library')
 import org.lonkar.jenkinsutils.*;
 def utils = new PipelineUtils(this);
@@ -371,13 +363,13 @@ node {
         throw e
     }
 }
+```
 When above jobs is updated build parameters will look like below
 ![Build Parameter separator](/yogeshlonkar/awesome-jenkins-utils/wiki/parameter_separator.png)
 You can also add your own custom separator by using `PipelineUtil.paramSeparator(sectionHeader, separatorStyle, sectionHeaderStyle)`
 
-
 #### JSON Pretty String
-`PipelineUtil.jsonPrettyString` Helps convert objects to `JSON` pretty `String`
+`PipelineUtil.jsonPrettyString(arg)` Helps convert objects to `JSON` pretty `String`
 
 _Example_
 ```groovy
@@ -409,20 +401,32 @@ Method `PipelineUtil.currentOS()` will return one of `darwin`, `freebsd`, `openb
 
 
 #### Silent Bash
-`PipelineUtil.silentBash()` executes script with `#!/bin/bash -e` [shebang](https://en.wikipedia.org/wiki/Shebang_(Unix)). Arguments can string command or arguments similar to [sh-shell-script](https://jenkins.io/doc/pipeline/steps/workflow-durable-task-step/#sh-shell-script)
+`PipelineUtil.silentBash(arg)` executes script with `#!/bin/bash -e` [shebang](https://en.wikipedia.org/wiki/Shebang_(Unix)). Arguments can be astring command or object similar to [sh-shell-script](https://jenkins.io/doc/pipeline/steps/workflow-durable-task-step/#sh-shell-script) argument
 
 
 ### Subnet Utility
-(`SubnetUtils.groovy`](https://github.com/yogeshlonkar/awesome-jenkins-utils/blob/master/src/org/lonkar/jenkinsutils/SubnetUtils.groovy) provides instance of [`SubnetUtils.SubnetInfo`](https://commons.apache.org/proper/commons-net/apidocs/org/apache/commons/net/util/SubnetUtils.SubnetInfo.html) using given arguments
+[`SubnetUtils.groovy`](https://github.com/yogeshlonkar/awesome-jenkins-utils/blob/master/src/org/lonkar/jenkinsutils/SubnetUtils.groovy) provides instance of [`SubnetUtils.SubnetInfo`](https://commons.apache.org/proper/commons-net/apidocs/org/apache/commons/net/util/SubnetUtils.SubnetInfo.html) using given arguments
 
+_Example_
+```groovy
+   def subnetCidrInfo = SubnetUtils.parse(param['Private Subnet'])
+   if (subnetCidrInfo.getAllAddresses().toList().size() < 4096) {
+      throw new IllegalArgumentException(
+         new AnsiText()
+         .fgRed().bold().a('Primary Subnet CIDR').boldOff()
+         .a(' minimum 4096 address are required')
+         .toString()
+      )
+   }
+```
 
 ### ANSI Text
-[`AnsiText.groovy`](https://github.com/yogeshlonkar/awesome-jenkins-utils/blob/master/src/org/lonkar/jenkinsutils/AnsiText.groovy) is helps generate [ANSI escape code](https://en.wikipedia.org/wiki/ANSI_escape_code) based strings for fancy logging. Requires [ansicolor-plugin](https://plugins.jenkins.io/ansicolor}
+[`AnsiText.groovy`](https://github.com/yogeshlonkar/awesome-jenkins-utils/blob/master/src/org/lonkar/jenkinsutils/AnsiText.groovy) is helps generate [ANSI escape code](https://en.wikipedia.org/wiki/ANSI_escape_code) based strings for fancy logging. Requires [ansicolor-plugin](https://plugins.jenkins.io/ansicolor)
 
 _Example_
 ```Groovy
 groovy
-// IMPORTANT below 3 lines needs to be in Jenkinsfile that is loaded
+// IMPORTANT below 3 lines needs to be in Jenkinsfile
 @Library('ch-jenkins-library')
 import org.lonkar.jenkinsutils.*;
 node {
@@ -453,7 +457,7 @@ Strings, Arrays useful for providing choice option or validations
 _Example_
 ```groovy
 @Library('ch-jenkins-library')
-import io.cloudhedge.jenkinsutils.constants*
+import org.lonkar.jenkinsutils.constants*
 
 node {
      def parametersArr = []
@@ -465,9 +469,3 @@ node {
       ...
 }
 ```
-
-
-
-***
-
-Please note Scripted pipelines [are different](https://stackoverflow.com/questions/43484979/jenkins-scripted-pipeline-or-declarative-pipeline) from [Declarative Pipelines](https://jenkins.io/doc/book/pipeline/syntax/#declarative-pipeline)

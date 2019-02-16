@@ -1,4 +1,3 @@
-# awesome-jenkins-utils
 Awesome Utilities for [Jenkins Scripted pipeline](https://jenkins.io/doc/book/pipeline/syntax/#scripted-pipeline) using [`Global Shared Libraries`](https://jenkins.io/doc/book/pipeline/shared-libraries/#global-shared-libraries). Please note Scripted pipelines [are different](https://stackoverflow.com/questions/43484979/jenkins-scripted-pipeline-or-declarative-pipeline) from [Declarative Pipelines](https://jenkins.io/doc/book/pipeline/syntax/#declarative-pipeline)
 
 ## Table of Contents

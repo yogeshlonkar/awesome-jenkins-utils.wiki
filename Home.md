@@ -296,6 +296,7 @@ def config = [
          buildMessage: ,// Optional String to append header on slack message
          changeLogMessage: ,//Optional String for custom change log message to attach
          channel: //Optional String for @individual or #group, defaults to Jenkins global settings
+         extraAttachements: optional array of attachment object reference https://api.slack.com/docs/interactive-message-field-guide#attachment_fields
 ];
 ```
 

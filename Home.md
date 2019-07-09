@@ -427,7 +427,6 @@ _Example_
 
 _Example_
 ```Groovy
-groovy
 // IMPORTANT below 3 lines needs to be in Jenkinsfile
 @Library('ch-jenkins-library')
 import org.lonkar.jenkinsutils.*;
